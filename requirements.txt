@@ -1,0 +1,8 @@
+# requirements.txt
+Flask
+Flask-SocketIO
+Flask-WTF
+Flask-Limiter
+Werkzeug
+python-dotenv
+pytest

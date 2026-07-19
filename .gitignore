@@ -1,0 +1,25 @@
+# .gitignore
+# --- 비밀/환경 ---
+.env
+*.env
+
+# --- DB 파일 (WAL 포함) ---
+market.db
+market.db-wal
+market.db-shm
+
+# --- 업로드된 사용자 파일 ---
+static/uploads/*
+!static/uploads/.gitkeep
+
+# --- 파이썬 ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- 테스트/캐시 ---
+.pytest_cache/
+
+# claude file
+CLAUDE.md
