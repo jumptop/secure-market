@@ -19,8 +19,21 @@ header {
 nav a { margin-left: 1rem; }
 form.inline { display: inline; }
 label { display: block; margin: 0.75rem 0; }
-label input { display: block; width: 100%; padding: 0.4rem; margin-top: 0.25rem; }
+/* input뿐 아니라 textarea/select도 블록으로 — 라벨과 겹치던 문제 수정 */
+label input, label textarea, label select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.4rem;
+  margin-top: 0.25rem;
+  font-family: inherit;
+}
+label textarea { resize: vertical; }
 button { padding: 0.45rem 1rem; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid #ddd; padding: 0.4rem 0.6rem; text-align: left; }
+#chat-log, #dm-log { list-style: none; padding: 0.5rem; border: 1px solid #ddd;
+  border-radius: 4px; height: 300px; overflow-y: auto; margin-bottom: 0.5rem; }
 ul.flash {
   list-style: none;
   padding: 0.6rem 1rem;

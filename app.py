@@ -1,5 +1,6 @@
 # app.py
 import os
+import logging
 
 from dotenv import load_dotenv
 
@@ -32,6 +33,13 @@ def create_app(config_name: str | None = None) -> Flask:
     """
     app = Flask(__name__)
     app.config.from_object(get_config(config_name))
+
+    # --- 로깅 (10장) ---
+    # 상세 오류는 여기로만 흐른다. 사용자 응답에는 절대 노출하지 않는다.
+    logging.basicConfig(
+        level=logging.INFO if not app.config["DEBUG"] else logging.DEBUG,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
 
     # --- 전역 보안 확장 ---
     # CSRFProtect: 모든 POST/PUT/DELETE에 토큰을 요구한다.
@@ -91,6 +99,30 @@ def create_app(config_name: str | None = None) -> Flask:
             "img-src 'self' data:; object-src 'none'; frame-ancestors 'none'"
         )
         return resp
+
+    # --- 에러 핸들러 (10장) ---
+    # 사용자에게는 일반 메시지만. 상세(스택트레이스/SQL/경로)는 로그로만(절대규칙 8).
+    @app.errorhandler(400)
+    def err_400(e):
+        return render_template("error.html", code=400, msg="잘못된 요청입니다."), 400
+
+    @app.errorhandler(403)
+    def err_403(e):
+        return render_template("error.html", code=403, msg="접근 권한이 없습니다."), 403
+
+    @app.errorhandler(404)
+    def err_404(e):
+        return render_template("error.html", code=404, msg="페이지를 찾을 수 없습니다."), 404
+
+    @app.errorhandler(429)
+    def err_429(e):
+        return render_template("error.html", code=429, msg="요청이 너무 많습니다. 잠시 후 다시 시도하세요."), 429
+
+    @app.errorhandler(500)
+    def err_500(e):
+        # 500은 예상 못한 오류. 상세는 로그로 남기고 사용자에겐 일반 메시지.
+        app.logger.exception("Internal server error")
+        return render_template("error.html", code=500, msg="서버 오류가 발생했습니다."), 500
 
     # --- 임시 랜딩 (단계 0 기동 확인용. 이후 dashboard 등으로 대체) ---
     @app.route("/")
