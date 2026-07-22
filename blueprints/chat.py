@@ -4,8 +4,8 @@ import time
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 
-from flask import Blueprint, render_template, session, g
-from flask_socketio import emit, disconnect
+from flask import Blueprint, render_template, session, g, abort
+from flask_socketio import emit, disconnect, join_room
 
 from db import get_db
 from extensions import socketio
@@ -116,5 +116,104 @@ def on_join_global():
     if "user_id" not in session:
         disconnect()
         return
-    from flask_socketio import join_room
     join_room(GLOBAL_ROOM)
+
+
+# ======================= 1:1 채팅 (DM) =======================
+def dm_room(a: str, b: str) -> str:
+    """두 사용자 id로 방 이름을 만든다.
+
+    정렬해서 붙이므로 (A,B)와 (B,A)가 같은 방이 된다.
+    uuid엔 콜론이 없으므로 ':'로 안전하게 구분된다.
+    """
+    return ":".join(sorted([a, b]))
+
+
+def _is_participant(user_id: str, room: str) -> bool:
+    """요청자가 이 방의 실제 참여자인지 검증한다.
+
+    이게 이 단계의 핵심 방어. 클라이언트는 임의의 room 문자열을 emit할 수 있으므로,
+    'uidX:uidY' 중 하나가 내 id가 아니면 남의 대화방을 엿보려는 시도다 → 차단.
+    """
+    parts = room.split(":")
+    return len(parts) == 2 and user_id in parts
+
+
+@bp.route("/dm/<other_id>")
+@login_required
+def dm_page(other_id):
+    # 자기 자신과의 DM은 막는다.
+    if other_id == g.user["id"]:
+        abort(400)
+
+    db = get_db()
+    other = db.execute(
+        "SELECT id, username FROM user WHERE id = ?", (other_id,)
+    ).fetchone()
+    if other is None:
+        abort(404)
+
+    room = dm_room(g.user["id"], other_id)
+    rows = db.execute(
+        "SELECT m.content, m.created_at, u.username "
+        "FROM message m JOIN user u ON u.id = m.sender_id "
+        "WHERE m.room = ? ORDER BY m.created_at DESC LIMIT 50",
+        (room,),
+    ).fetchall()
+    messages = list(reversed(rows))
+    return render_template("dm.html", other=other, room=room, messages=messages)
+
+
+@socketio.on("join_dm")
+def on_join_dm(data):
+    user_id = session.get("user_id")
+    room = (data or {}).get("room", "")
+    # 참여자가 아니면 방에 넣지 않는다(엿듣기 차단).
+    if user_id is None or not _is_participant(user_id, room):
+        return
+    join_room(room)
+
+
+@socketio.on("send_dm")
+def on_send_dm(data):
+    user_id = session.get("user_id")
+    if user_id is None:
+        disconnect()
+        return
+
+    room = (data or {}).get("room", "")
+    content = (data or {}).get("content", "")
+
+    # 방 참여자 검증 — 전송 시에도 매번 확인한다(join만 믿지 않는다).
+    if not _is_participant(user_id, room):
+        return
+
+    ok, _ = validate_message(content)
+    if not ok:
+        return
+    if not _rate_ok(user_id):
+        emit("rate_warning", {"msg": "메시지를 너무 빠르게 보내고 있습니다."})
+        return
+
+    db = get_db()
+    sender = db.execute(
+        "SELECT username FROM user WHERE id = ?", (user_id,)
+    ).fetchone()
+    if sender is None:
+        disconnect()
+        return
+
+    created_at = _now_iso()
+    db.execute(
+        "INSERT INTO message (id, room, sender_id, content, created_at) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (str(uuid.uuid4()), room, user_id, content, created_at),
+    )
+    db.commit()
+
+    # room 참여자에게만 전달. broadcast=True(전체)를 쓰지 않는 게 포인트.
+    emit(
+        "new_dm",
+        {"username": sender["username"], "content": content, "created_at": created_at},
+        room=room,
+    )

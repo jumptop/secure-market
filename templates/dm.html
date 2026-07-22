@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ other.username }}님과의 대화 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>{{ other.username }}님과의 1:1 대화</h1>
+
+{# room 값을 data 속성으로 JS에 전달. 인라인 스크립트 금지(CSP). #}
+<div id="dm-container" data-room="{{ room }}">
+  <ul id="dm-log">
+    {% for m in messages %}
+      <li><strong>{{ m.username }}: </strong><span>{{ m.content }}</span></li>
+    {% endfor %}
+  </ul>
+
+  <form id="dm-form">
+    <input type="text" id="dm-input" maxlength="500" placeholder="메시지 입력" autocomplete="off">
+    <button type="submit">전송</button>
+  </form>
+</div>
+
+<script src="{{ url_for('static', filename='js/socket.io.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dm.js') }}"></script>
+{% endblock %}

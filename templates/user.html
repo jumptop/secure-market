@@ -12,5 +12,9 @@
   <p><strong>가입일:</strong> {{ user.created_at[:10] }}</p>
   <h2>소개글</h2>
   <p>{{ user.bio if user.bio else '(소개글 없음)' }}</p>
+
+  {% if session.get('user_id') != user.id %}
+    <p><a href="{{ url_for('chat.dm_page', other_id=user.id) }}">1:1 채팅하기</a></p>
+  {% endif %}
 </section>
 {% endblock %}
