@@ -13,7 +13,10 @@ from db import get_db
 from decorators import login_required
 from validators import (
     validate_title, validate_description, validate_price, validate_image,
+    validate_search_query, escape_like,
 )
+
+PAGE_SIZE = 20
 
 bp = Blueprint("products", __name__)
 
@@ -43,6 +46,44 @@ def dashboard():
         "WHERE status = 'active' ORDER BY created_at DESC LIMIT 50"
     ).fetchall()
     return render_template("dashboard.html", products=products)
+
+
+@bp.route("/search")
+def search():
+    q = request.args.get("q", "")
+
+    ok, err = validate_search_query(q)
+    if not ok:
+        # 검색어가 비었거나 너무 길면 빈 결과 + 메시지
+        if q:
+            flash(err)
+        return render_template("search.html", q=q, products=[], page=1, has_next=False)
+
+    # 페이지 번호 파싱 (음수/문자 방어)
+    try:
+        page = max(1, int(request.args.get("page", "1")))
+    except (ValueError, TypeError):
+        page = 1
+    offset = (page - 1) * PAGE_SIZE
+
+    # LIKE 값에만 검색어를 넣고, 와일드카드는 이스케이프.
+    # 파라미터 바인딩(?)은 '값'만 안전하게 하지, LIKE의 %/_ 의미까지 막지는 않는다.
+    # 그래서 escape_like + ESCAPE '\' 를 함께 쓴다.
+    pattern = f"%{escape_like(q.strip())}%"
+
+    db = get_db()
+    # LIMIT+1 로 한 개 더 가져와서 '다음 페이지 있음'을 판단한다.
+    rows = db.execute(
+        "SELECT id, title, price FROM product "
+        "WHERE title LIKE ? ESCAPE '\\' AND status = 'active' "
+        "ORDER BY created_at DESC LIMIT ? OFFSET ?",
+        (pattern, PAGE_SIZE + 1, offset),
+    ).fetchall()
+
+    has_next = len(rows) > PAGE_SIZE
+    products = rows[:PAGE_SIZE]
+    return render_template("search.html", q=q, products=products,
+                           page=page, has_next=has_next)
 
 
 @bp.route("/product/new", methods=["GET", "POST"])

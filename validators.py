@@ -73,6 +73,29 @@ def validate_price(price_raw: str) -> tuple[bool, str | None, int]:
     return True, None, price
 
 
+def validate_search_query(q: str) -> tuple[bool, str | None]:
+    if not isinstance(q, str):
+        return False, "검색어 형식이 올바르지 않습니다."
+    if not (1 <= len(q.strip()) <= 50):
+        return False, "검색어는 1~50자여야 합니다."
+    return True, None
+
+
+def escape_like(term: str) -> str:
+    r"""LIKE 패턴에서 와일드카드를 이스케이프한다.
+
+    사용자가 '%'나 '_'를 입력하면 LIKE에서 특수문자로 해석된다.
+    예: 검색어 '%' 하나로 모든 상품이 매칭되어 status 필터를 우회할 수도 있고,
+    '_'는 임의의 한 글자로 동작한다. 백슬래시로 무력화한다.
+    쿼리에서는 반드시 ESCAPE '\' 절과 함께 써야 한다.
+    """
+    return (
+        term.replace("\\", "\\\\")  # 백슬래시 자신을 먼저 이스케이프
+        .replace("%", "\\%")
+        .replace("_", "\\_")
+    )
+
+
 # --- 이미지 업로드 ---
 # 확장자와 매직바이트(파일 시그니처)를 함께 본다.
 # 확장자만 믿으면 shell.php를 photo.jpg로 바꿔 올리는 우회가 통한다.

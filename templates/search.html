@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}검색 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>상품 검색</h1>
+
+<form method="get" action="{{ url_for('products.search') }}">
+  <!-- GET 검색이라 CSRF 토큰 불필요 (상태를 바꾸지 않음). -->
+  <input type="text" name="q" value="{{ q }}" maxlength="50" placeholder="상품명 검색">
+  <button type="submit">검색</button>
+</form>
+
+{% if q %}
+  <h2>"{{ q }}" 검색 결과</h2>
+  {% if products %}
+    <ul>
+      {% for p in products %}
+        <li>
+          <a href="{{ url_for('products.detail', product_id=p.id) }}">{{ p.title }}</a>
+          — {{ p.price }}원
+        </li>
+      {% endfor %}
+    </ul>
+
+    <nav>
+      {% if page > 1 %}
+        <a href="{{ url_for('products.search', q=q, page=page-1) }}">← 이전</a>
+      {% endif %}
+      {% if has_next %}
+        <a href="{{ url_for('products.search', q=q, page=page+1) }}">다음 →</a>
+      {% endif %}
+    </nav>
+  {% else %}
+    <p>검색 결과가 없습니다.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

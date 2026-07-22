@@ -5,6 +5,11 @@
 <h1>상품 목록</h1>
 <p><a href="{{ url_for('products.new') }}">+ 상품 등록</a></p>
 
+<form method="get" action="{{ url_for('products.search') }}">
+  <input type="text" name="q" maxlength="50" placeholder="상품명 검색">
+  <button type="submit">검색</button>
+</form>
+
 {% if products %}
   <ul>
     {% for p in products %}
