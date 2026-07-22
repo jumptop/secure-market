@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}전체 채팅 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>전체 채팅</h1>
+
+<ul id="chat-log">
+  {# 초기 히스토리는 서버가 Jinja2로 렌더 → 자동 이스케이프로 안전 #}
+  {% for m in messages %}
+    <li><strong>{{ m.username }}: </strong><span>{{ m.content }}</span></li>
+  {% endfor %}
+</ul>
+
+<form id="chat-form">
+  <input type="text" id="chat-input" maxlength="500" placeholder="메시지 입력" autocomplete="off">
+  <button type="submit">전송</button>
+</form>
+
+{# socket.io 클라이언트(로컬 vendor) → 우리 chat.js. 둘 다 'self'라 CSP 통과 #}
+<script src="{{ url_for('static', filename='js/socket.io.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

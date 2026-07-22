@@ -12,6 +12,7 @@
     <nav>
       {% if session.get('user_id') %}
         <a href="{{ url_for('products.dashboard') }}">상품</a>
+        <a href="{{ url_for('chat.chat_page') }}">채팅</a>
         <a href="{{ url_for('profile.me') }}">내 프로필</a>
         <!-- 로그아웃은 POST + CSRF 토큰. GET 링크로 만들지 않는다(안티패턴 #9). -->
         <form action="{{ url_for('auth.logout') }}" method="post" class="inline">

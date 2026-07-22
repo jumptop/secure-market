@@ -73,6 +73,14 @@ def validate_price(price_raw: str) -> tuple[bool, str | None, int]:
     return True, None, price
 
 
+def validate_message(content: str) -> tuple[bool, str | None]:
+    if not isinstance(content, str):
+        return False, "메시지 형식이 올바르지 않습니다."
+    if not (1 <= len(content) <= 500):
+        return False, "메시지는 1~500자여야 합니다."
+    return True, None
+
+
 def validate_search_query(q: str) -> tuple[bool, str | None]:
     if not isinstance(q, str):
         return False, "검색어 형식이 올바르지 않습니다."

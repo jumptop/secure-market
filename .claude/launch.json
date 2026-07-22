@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "secure-market",
-      "runtimeExecutable": ".venv/bin/flask",
-      "runtimeArgs": ["--app", "app", "run", "--port", "5050"],
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["app.py"],
       "port": 5050
     }
   ]

@@ -12,10 +12,12 @@ from flask import Flask, render_template
 
 import db
 from config import get_config
-from extensions import csrf, limiter
+from extensions import csrf, limiter, socketio
 from blueprints.auth import bp as auth_bp
 from blueprints.profile import bp as profile_bp
 from blueprints.products import bp as products_bp
+from blueprints.chat import bp as chat_bp
+# chat 모듈을 import하면 @socketio.on(...) 핸들러가 등록된다(import 부수효과).
 
 
 def create_app(config_name: str | None = None) -> Flask:
@@ -36,6 +38,9 @@ def create_app(config_name: str | None = None) -> Flask:
     # Flask-Limiter: 라우트별 @limiter.limit 데코레이터가 동작하게 앱에 연결.
     limiter.init_app(app)
 
+    # Flask-SocketIO: 실시간 채팅. init_app으로 앱에 연결.
+    socketio.init_app(app)
+
     # --- DB 배선 ---
     # teardown 훅(close_db)과 `flask init-db` CLI를 등록한다.
     db.init_app(app)
@@ -44,6 +49,7 @@ def create_app(config_name: str | None = None) -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(products_bp)
+    app.register_blueprint(chat_bp)
 
     # 업로드 폴더가 없으면 만든다(첫 실행 대비).
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
@@ -59,9 +65,11 @@ def create_app(config_name: str | None = None) -> Flask:
         resp.headers["Referrer-Policy"] = "no-referrer"
         # XSS 완화의 핵심. 인라인 스크립트 차단 → 저장형 XSS가 떠도 실행이 막힌다.
         # (CLAUDE.md 6장: 인라인 <script>는 외부 파일로 분리해야 함)
+        # connect-src 'self': SocketIO의 ws:// 연결을 명시적으로 허용.
+        # 일부 브라우저가 websocket을 default-src의 'self'로 안 쳐서 막히는 걸 방지.
         resp.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self'; "
-            "object-src 'none'; frame-ancestors 'none'"
+            "default-src 'self'; script-src 'self'; connect-src 'self'; "
+            "img-src 'self' data:; object-src 'none'; frame-ancestors 'none'"
         )
         return resp
 
@@ -79,7 +87,10 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    # debug는 config에서 온다. 여기서 debug=True를 하드코딩하지 않는다(안티패턴 #10).
+    # 웹소켓을 위해 app.run 대신 socketio.run 을 쓴다.
     # 포트는 환경변수로 조절. 기본 5050 (macOS는 5000을 AirPlay가 점유하므로 피함).
     port = int(os.environ.get("PORT", "5050"))
-    app.run(host="127.0.0.1", port=port)
+    # allow_unsafe_werkzeug: werkzeug 개발서버로 소켓을 돌리기 위한 플래그.
+    # 개발 환경에서만 허용한다. 운영은 gunicorn+eventlet 등 프로덕션 서버를 쓴다.
+    socketio.run(app, host="127.0.0.1", port=port,
+                 allow_unsafe_werkzeug=app.config.get("DEBUG", False))
