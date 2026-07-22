@@ -18,6 +18,7 @@ from blueprints.profile import bp as profile_bp
 from blueprints.products import bp as products_bp
 from blueprints.chat import bp as chat_bp
 # chat 모듈을 import하면 @socketio.on(...) 핸들러가 등록된다(import 부수효과).
+from blueprints.reports import bp as reports_bp
 
 
 def create_app(config_name: str | None = None) -> Flask:
@@ -50,6 +51,7 @@ def create_app(config_name: str | None = None) -> Flask:
     app.register_blueprint(profile_bp)
     app.register_blueprint(products_bp)
     app.register_blueprint(chat_bp)
+    app.register_blueprint(reports_bp)
 
     # 업로드 폴더가 없으면 만든다(첫 실행 대비).
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)

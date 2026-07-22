@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}신고 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>신고하기</h1>
+<form method="post" action="{{ url_for('reports.report') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>
+    신고 유형
+    <select name="target_type">
+      <option value="product" {% if target_type == 'product' %}selected{% endif %}>상품</option>
+      <option value="user" {% if target_type == 'user' %}selected{% endif %}>사용자</option>
+    </select>
+  </label>
+
+  <label>
+    대상 ID
+    <input type="text" name="target_id" value="{{ target_id }}" required>
+  </label>
+
+  <label>
+    사유
+    <textarea name="reason" rows="4" required maxlength="500"></textarea>
+  </label>
+
+  <button type="submit">신고 제출</button>
+</form>
+{% endblock %}

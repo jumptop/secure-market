@@ -73,6 +73,18 @@ def validate_price(price_raw: str) -> tuple[bool, str | None, int]:
     return True, None, price
 
 
+def validate_report_reason(reason: str) -> tuple[bool, str | None]:
+    if not isinstance(reason, str) or not (1 <= len(reason.strip()) <= 500):
+        return False, "신고 사유는 1~500자여야 합니다."
+    return True, None
+
+
+def validate_target_type(target_type: str) -> tuple[bool, str | None]:
+    if target_type not in ("user", "product"):
+        return False, "잘못된 신고 대상입니다."
+    return True, None
+
+
 def validate_message(content: str) -> tuple[bool, str | None]:
     if not isinstance(content, str):
         return False, "메시지 형식이 올바르지 않습니다."

@@ -13,6 +13,10 @@
 <p>{{ product.description }}</p>
 <p>판매자: <a href="{{ url_for('profile.public_profile', user_id=seller.id) }}">{{ seller.username }}</a></p>
 
+{% if session.get('user_id') and session.get('user_id') != product.seller_id %}
+  <p><a href="{{ url_for('reports.report', target_type='product', target_id=product.id) }}">이 상품 신고</a></p>
+{% endif %}
+
 {% if product.status == 'blocked' %}
   <p><em>이 상품은 차단된 상태입니다.</em></p>
 {% endif %}
