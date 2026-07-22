@@ -20,6 +20,7 @@ from blueprints.chat import bp as chat_bp
 # chat 모듈을 import하면 @socketio.on(...) 핸들러가 등록된다(import 부수효과).
 from blueprints.reports import bp as reports_bp
 from blueprints.wallet import bp as wallet_bp
+from blueprints.admin import bp as admin_bp
 
 
 def create_app(config_name: str | None = None) -> Flask:
@@ -54,9 +55,23 @@ def create_app(config_name: str | None = None) -> Flask:
     app.register_blueprint(chat_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(wallet_bp)
+    app.register_blueprint(admin_bp)
 
     # 업로드 폴더가 없으면 만든다(첫 실행 대비).
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+    # 모든 템플릿에서 현재 사용자의 관리자 여부를 쓸 수 있게 주입.
+    # nav의 관리자 링크 노출 판단용. (실제 접근 방어는 @admin_required가 한다)
+    @app.context_processor
+    def inject_current_user():
+        from flask import session
+        uid = session.get("user_id")
+        if not uid:
+            return {"current_is_admin": False}
+        row = db.get_db().execute(
+            "SELECT is_admin FROM user WHERE id = ?", (uid,)
+        ).fetchone()
+        return {"current_is_admin": bool(row["is_admin"]) if row else False}
 
     # --- 보안 헤더 (10장) ---
     @app.after_request

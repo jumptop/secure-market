@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}관리자 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>관리자 대시보드</h1>
+
+<section>
+  <h2>사용자 ({{ users|length }})</h2>
+  <table>
+    <tr><th>아이디</th><th>상태</th><th>관리자</th><th>잔액</th><th>조치</th></tr>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.status }}</td>
+        <td>{{ '예' if u.is_admin else '-' }}</td>
+        <td>{{ u.balance }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.set_user_status', user_id=u.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="status">
+              <option value="active">active</option>
+              <option value="dormant">dormant</option>
+              <option value="banned">banned</option>
+            </select>
+            <button type="submit">변경</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section>
+  <h2>상품 ({{ products|length }})</h2>
+  <table>
+    <tr><th>제목</th><th>상태</th><th>조치</th></tr>
+    {% for p in products %}
+      <tr>
+        <td>{{ p.title }}</td>
+        <td>{{ p.status }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.set_product_status', product_id=p.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="status">
+              <option value="active">active</option>
+              <option value="blocked">blocked</option>
+              <option value="sold">sold</option>
+            </select>
+            <button type="submit">변경</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section>
+  <h2>최근 신고 ({{ reports|length }})</h2>
+  <ul>
+    {% for r in reports %}
+      <li>[{{ r.target_type }}] {{ r.target_id[:8] }}… — {{ r.reason }} <small>{{ r.created_at[:19] }}</small></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>감사 로그 ({{ logs|length }})</h2>
+  <ul>
+    {% for l in logs %}
+      <li>{{ l.action }} — {{ l.target[:8] if l.target else '-' }}… {{ l.detail }} <small>{{ l.created_at[:19] }}</small></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
