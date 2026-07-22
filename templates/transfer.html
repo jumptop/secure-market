@@ -3,7 +3,7 @@
 
 {% block content %}
 <h1>송금하기</h1>
-<form method="post" action="{{ url_for('wallet.transfer') }}">
+<form method="post" action="{{ url_for('wallet.transfer') }}" class="card-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
   <label>

@@ -9,7 +9,7 @@
     {% for c in conversations %}
       <li>
         <a href="{{ url_for('chat.dm_page', other_id=c.other.id) }}">{{ c.other.username }}</a>
-        <small>{{ c.last_at[:19] }}</small>
+        <small>{{ c.last_at | kst }}</small>
       </li>
     {% endfor %}
   </ul>

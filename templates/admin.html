@@ -58,7 +58,7 @@
   <h2>최근 신고 ({{ reports|length }})</h2>
   <ul>
     {% for r in reports %}
-      <li>[{{ r.target_type }}] {{ r.target_id[:8] }}… — {{ r.reason }} <small>{{ r.created_at[:19] }}</small></li>
+      <li>[{{ r.target_type }}] {{ r.target_id[:8] }}… — {{ r.reason }} <small>{{ r.created_at | kst }}</small></li>
     {% endfor %}
   </ul>
 </section>
@@ -67,7 +67,7 @@
   <h2>감사 로그 ({{ logs|length }})</h2>
   <ul>
     {% for l in logs %}
-      <li>{{ l.action }} — {{ l.target[:8] if l.target else '-' }}… {{ l.detail }} <small>{{ l.created_at[:19] }}</small></li>
+      <li>{{ l.action }} — {{ l.target[:8] if l.target else '-' }}… {{ l.detail }} <small>{{ l.created_at | kst }}</small></li>
     {% endfor %}
   </ul>
 </section>

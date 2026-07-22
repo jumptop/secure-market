@@ -3,22 +3,22 @@
 
 {% block content %}
 <h1>{{ product.title }}</h1>
-<p><strong>{{ product.price }}원</strong></p>
+{% if product.status == 'blocked' %}
+  <p><span class="badge">차단됨</span></p>
+{% endif %}
+<p class="price-tag">{{ "{:,}".format(product.price) }}원</p>
 
 {% if product.image_path %}
+  <!-- 인라인 style 대신 클래스 사용 (CSP style-src 준수) -->
   <img src="{{ url_for('static', filename='uploads/' ~ product.image_path) }}"
-       alt="{{ product.title }}" style="max-width:100%">
+       alt="{{ product.title }}" class="detail-img">
 {% endif %}
 
 <p>{{ product.description }}</p>
-<p>판매자: <a href="{{ url_for('profile.public_profile', user_id=seller.id) }}">{{ seller.username }}</a></p>
+<p class="muted-link">판매자: <a href="{{ url_for('profile.public_profile', user_id=seller.id) }}">{{ seller.username }}</a></p>
 
 {% if session.get('user_id') and session.get('user_id') != product.seller_id %}
-  <p><a href="{{ url_for('reports.report', target_type='product', target_id=product.id) }}">이 상품 신고</a></p>
-{% endif %}
-
-{% if product.status == 'blocked' %}
-  <p><em>이 상품은 차단된 상태입니다.</em></p>
+  <p><a href="{{ url_for('reports.report', target_type='product', target_id=product.id) }}" class="muted-link">🚩 이 상품 신고</a></p>
 {% endif %}
 
 <!-- 수정/삭제 버튼은 소유자에게만 보인다.
@@ -38,7 +38,7 @@
 
   <form method="post" action="{{ url_for('products.delete', product_id=product.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit">삭제</button>
+    <button type="submit" class="btn-danger">삭제</button>
   </form>
 {% endif %}
 {% endblock %}

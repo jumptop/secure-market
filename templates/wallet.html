@@ -15,7 +15,7 @@
           {{ t.from_name }} → {{ t.to_name }} : {{ t.amount }}원
         {% endif %}
         {% if t.memo %} <em>({{ t.memo }})</em>{% endif %}
-        <small>{{ t.created_at[:19] }}</small>
+        <small>{{ t.created_at | kst }}</small>
       </li>
     {% endfor %}
   </ul>

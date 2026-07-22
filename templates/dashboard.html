@@ -3,22 +3,34 @@
 
 {% block content %}
 <h1>상품 목록</h1>
-<p><a href="{{ url_for('products.new') }}">+ 상품 등록</a></p>
 
-<form method="get" action="{{ url_for('products.search') }}">
-  <input type="text" name="q" maxlength="50" placeholder="상품명 검색">
+<form method="get" action="{{ url_for('products.search') }}" class="searchbar">
+  <input type="text" name="q" maxlength="50" placeholder="어떤 물건을 찾으세요?">
   <button type="submit">검색</button>
 </form>
 
+<p><a href="{{ url_for('products.new') }}" class="btn">+ 상품 등록</a></p>
+
 {% if products %}
-  <ul>
+  <div class="grid">
     {% for p in products %}
-      <li>
-        <a href="{{ url_for('products.detail', product_id=p.id) }}">{{ p.title }}</a>
-        — {{ p.price }}원
-      </li>
+      <div class="card">
+        <a href="{{ url_for('products.detail', product_id=p.id) }}">
+          <div class="thumb">
+            {% if p.image_path %}
+              <img src="{{ url_for('static', filename='uploads/' ~ p.image_path) }}" alt="{{ p.title }}">
+            {% else %}
+              <span class="noimg">이미지 없음</span>
+            {% endif %}
+          </div>
+          <div class="body">
+            <p class="title">{{ p.title }}</p>
+            <p class="price">{{ "{:,}".format(p.price) }}원</p>
+          </div>
+        </a>
+      </div>
     {% endfor %}
-  </ul>
+  </div>
 {% else %}
   <p>등록된 상품이 없습니다.</p>
 {% endif %}

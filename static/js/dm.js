@@ -21,8 +21,20 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  // 연결 전에는 입력을 잠근다. 연결 전 전송은 유실되므로.
+  input.disabled = true;
+  const ph = input.placeholder;
+  input.placeholder = "연결 중...";
+
   socket.on("connect", function () {
     socket.emit("join_dm", { room: room });
+    input.disabled = false;
+    input.placeholder = ph;
+  });
+
+  socket.on("disconnect", function () {
+    input.disabled = true;
+    input.placeholder = "연결이 끊겼습니다";
   });
 
   socket.on("new_dm", function (msg) {

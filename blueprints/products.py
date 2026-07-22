@@ -42,7 +42,7 @@ def dashboard():
     # 목록은 이름(title)만. 상세 정보는 상세 페이지에서(25p 요구사항).
     # blocked 상품은 목록에서 제외한다.
     products = db.execute(
-        "SELECT id, title, price FROM product "
+        "SELECT id, title, price, image_path FROM product "
         "WHERE status = 'active' ORDER BY created_at DESC LIMIT 50"
     ).fetchall()
     return render_template("dashboard.html", products=products)
@@ -74,7 +74,7 @@ def search():
     db = get_db()
     # LIMIT+1 로 한 개 더 가져와서 '다음 페이지 있음'을 판단한다.
     rows = db.execute(
-        "SELECT id, title, price FROM product "
+        "SELECT id, title, price, image_path FROM product "
         "WHERE title LIKE ? ESCAPE '\\' AND status = 'active' "
         "ORDER BY created_at DESC LIMIT ? OFFSET ?",
         (pattern, PAGE_SIZE + 1, offset),

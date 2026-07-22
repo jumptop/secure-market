@@ -68,6 +68,22 @@ def create_app(config_name: str | None = None) -> Flask:
     # 업로드 폴더가 없으면 만든다(첫 실행 대비).
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
+    # created_at 등은 UTC ISO8601로 저장한다. 화면에는 한국시간(KST, UTC+9)으로 보여준다.
+    from datetime import datetime, timedelta, timezone as _tz
+    _KST = _tz(timedelta(hours=9))
+
+    @app.template_filter("kst")
+    def kst_filter(iso_str, fmt="%Y-%m-%d %H:%M"):
+        if not iso_str:
+            return ""
+        try:
+            dt = datetime.fromisoformat(iso_str)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=_tz.utc)
+            return dt.astimezone(_KST).strftime(fmt)
+        except (ValueError, TypeError):
+            return iso_str
+
     # 모든 템플릿에서 현재 사용자의 관리자 여부를 쓸 수 있게 주입.
     # nav의 관리자 링크 노출 판단용. (실제 접근 방어는 @admin_required가 한다)
     @app.context_processor

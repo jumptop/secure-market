@@ -3,7 +3,7 @@
 
 {% block content %}
 <h1>회원가입</h1>
-<form method="post" action="{{ url_for('auth.register') }}">
+<form method="post" action="{{ url_for('auth.register') }}" class="card-form">
   <!-- 모든 상태 변경 POST에 CSRF 토큰(절대규칙 3) -->
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 

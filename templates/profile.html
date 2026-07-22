@@ -7,7 +7,7 @@
 <section>
   <p><strong>아이디:</strong> {{ user.username }}</p>
   <p><strong>잔액:</strong> {{ user.balance }} 원</p>
-  <p><strong>가입일:</strong> {{ user.created_at[:10] }}</p>
+  <p><strong>가입일:</strong> {{ user.created_at | kst('%Y-%m-%d') }}</p>
 </section>
 
 <hr>

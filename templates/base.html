@@ -8,27 +8,29 @@
 </head>
 <body>
   <header>
-    <a href="{{ url_for('index') }}"><strong>Secure Market</strong></a>
-    <nav>
-      {% if session.get('user_id') %}
-        <a href="{{ url_for('products.dashboard') }}">상품</a>
-        <a href="{{ url_for('chat.chat_page') }}">전체채팅</a>
-        <a href="{{ url_for('chat.dm_list') }}">1:1 대화</a>
-        <a href="{{ url_for('wallet.wallet') }}">지갑</a>
-        {% if current_is_admin %}
-          <a href="{{ url_for('admin.dashboard') }}">관리자</a>
+    <div class="bar">
+      <a href="{{ url_for('index') }}" class="brand">Secure Market</a>
+      <nav>
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('products.dashboard') }}">상품</a>
+          <a href="{{ url_for('chat.chat_page') }}">전체채팅</a>
+          <a href="{{ url_for('chat.dm_list') }}">1:1 대화</a>
+          <a href="{{ url_for('wallet.wallet') }}">지갑</a>
+          {% if current_is_admin %}
+            <a href="{{ url_for('admin.dashboard') }}">관리자</a>
+          {% endif %}
+          <a href="{{ url_for('profile.me') }}">내 프로필</a>
+          <!-- 로그아웃은 POST + CSRF 토큰. GET 링크로 만들지 않는다(안티패턴 #9). -->
+          <form action="{{ url_for('auth.logout') }}" method="post" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-ghost">로그아웃</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">로그인</a>
+          <a href="{{ url_for('auth.register') }}">회원가입</a>
         {% endif %}
-        <a href="{{ url_for('profile.me') }}">내 프로필</a>
-        <!-- 로그아웃은 POST + CSRF 토큰. GET 링크로 만들지 않는다(안티패턴 #9). -->
-        <form action="{{ url_for('auth.logout') }}" method="post" class="inline">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">로그아웃</button>
-        </form>
-      {% else %}
-        <a href="{{ url_for('auth.login') }}">로그인</a>
-        <a href="{{ url_for('auth.register') }}">회원가입</a>
-      {% endif %}
-    </nav>
+      </nav>
+    </div>
   </header>
 
   <main>
