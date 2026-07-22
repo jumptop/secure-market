@@ -11,6 +11,7 @@
     <a href="{{ url_for('index') }}"><strong>Secure Market</strong></a>
     <nav>
       {% if session.get('user_id') %}
+        <a href="{{ url_for('profile.me') }}">내 프로필</a>
         <!-- 로그아웃은 POST + CSRF 토큰. GET 링크로 만들지 않는다(안티패턴 #9). -->
         <form action="{{ url_for('auth.logout') }}" method="post" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

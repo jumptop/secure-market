@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}내 프로필 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>내 프로필</h1>
+
+<section>
+  <p><strong>아이디:</strong> {{ user.username }}</p>
+  <p><strong>잔액:</strong> {{ user.balance }} 원</p>
+  <p><strong>가입일:</strong> {{ user.created_at[:10] }}</p>
+</section>
+
+<hr>
+
+<section>
+  <h2>소개글</h2>
+  <form method="post" action="{{ url_for('profile.update_bio') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>
+      <textarea name="bio" rows="4" maxlength="500">{{ user.bio }}</textarea>
+    </label>
+    <button type="submit">소개글 저장</button>
+  </form>
+</section>
+
+<hr>
+
+<section>
+  <h2>비밀번호 변경</h2>
+  <form method="post" action="{{ url_for('profile.change_password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>
+      현재 비밀번호
+      <input type="password" name="current_password" required autocomplete="current-password">
+    </label>
+    <label>
+      새 비밀번호
+      <input type="password" name="new_password" required minlength="8" maxlength="128" autocomplete="new-password">
+    </label>
+    <button type="submit">비밀번호 변경</button>
+  </form>
+</section>
+{% endblock %}

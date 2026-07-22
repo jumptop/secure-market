@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }} · Secure Market{% endblock %}
+
+{% block content %}
+<h1>{{ user.username }}</h1>
+
+{% if user.status != 'active' %}
+  <p><em>이 사용자는 현재 활동이 제한된 상태입니다.</em></p>
+{% endif %}
+
+<section>
+  <p><strong>가입일:</strong> {{ user.created_at[:10] }}</p>
+  <h2>소개글</h2>
+  <p>{{ user.bio if user.bio else '(소개글 없음)' }}</p>
+</section>
+{% endblock %}

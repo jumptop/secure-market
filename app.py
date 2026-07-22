@@ -14,6 +14,7 @@ import db
 from config import get_config
 from extensions import csrf, limiter
 from blueprints.auth import bp as auth_bp
+from blueprints.profile import bp as profile_bp
 
 
 def create_app(config_name: str | None = None) -> Flask:
@@ -40,6 +41,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     # --- 블루프린트 등록 ---
     app.register_blueprint(auth_bp)
+    app.register_blueprint(profile_bp)
 
     # --- 보안 헤더 (10장) ---
     @app.after_request
