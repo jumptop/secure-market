@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}1:1 대화 목록 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>1:1 대화 목록</h1>
+
+{% if conversations %}
+  <ul>
+    {% for c in conversations %}
+      <li>
+        <a href="{{ url_for('chat.dm_page', other_id=c.other.id) }}">{{ c.other.username }}</a>
+        <small>{{ c.last_at[:19] }}</small>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>아직 나눈 1:1 대화가 없습니다. 상품 판매자나 사용자 프로필에서 "1:1 채팅하기"로 시작해보세요.</p>
+{% endif %}
+{% endblock %}

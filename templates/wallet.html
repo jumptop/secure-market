@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}지갑 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>내 지갑</h1>
+<p><strong>잔액:</strong> {{ balance }} 원</p>
+<p><a href="{{ url_for('wallet.transfer') }}">송금하기</a></p>
+
+<h2>거래 내역</h2>
+{% if transfers %}
+  <ul>
+    {% for t in transfers %}
+      <li>
+        {% if t.from_name and t.to_name %}
+          {{ t.from_name }} → {{ t.to_name }} : {{ t.amount }}원
+        {% endif %}
+        {% if t.memo %} <em>({{ t.memo }})</em>{% endif %}
+        <small>{{ t.created_at[:19] }}</small>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>거래 내역이 없습니다.</p>
+{% endif %}
+{% endblock %}

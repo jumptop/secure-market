@@ -139,6 +139,40 @@ def _is_participant(user_id: str, room: str) -> bool:
     return len(parts) == 2 and user_id in parts
 
 
+@bp.route("/dm")
+@login_required
+def dm_list():
+    """내가 참여한 1:1 대화 목록.
+
+    room 목록은 message 테이블에서 뽑는다(별도 '대화' 테이블이 없으므로).
+    즉 메시지를 한 번도 안 주고받은 상대는 목록에 안 뜬다 — 프로필에서
+    '1:1 채팅하기'로 새로 시작하면 첫 메시지 전송 시 여기 나타난다.
+    """
+    db = get_db()
+    # uid는 서버가 만든 uuid라 %, _ 같은 와일드카드 문자가 없어 이스케이프 불필요.
+    rows = db.execute(
+        "SELECT room, MAX(created_at) AS last_at "
+        "FROM message WHERE room != ? AND room LIKE ? "
+        "GROUP BY room ORDER BY last_at DESC",
+        (GLOBAL_ROOM, f"%{g.user['id']}%"),
+    ).fetchall()
+
+    conversations = []
+    for row in rows:
+        parts = row["room"].split(":")
+        # 방 이름에 내 id가 들어있어도 실제 참여자가 아니면(다른 방과 우연히 매칭) 제외.
+        if len(parts) != 2 or g.user["id"] not in parts:
+            continue
+        other_id = parts[0] if parts[1] == g.user["id"] else parts[1]
+        other = db.execute(
+            "SELECT id, username FROM user WHERE id = ?", (other_id,)
+        ).fetchone()
+        if other:
+            conversations.append({"other": other, "last_at": row["last_at"]})
+
+    return render_template("dm_list.html", conversations=conversations)
+
+
 @bp.route("/dm/<other_id>")
 @login_required
 def dm_page(other_id):

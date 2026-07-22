@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}송금 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>송금하기</h1>
+<form method="post" action="{{ url_for('wallet.transfer') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>
+    받는 사람 (아이디)
+    <input type="text" name="to_username" required>
+  </label>
+
+  <label>
+    금액 (원)
+    <input type="number" name="amount" required min="1" step="1">
+  </label>
+
+  <label>
+    메모 (선택)
+    <input type="text" name="memo" maxlength="200">
+  </label>
+
+  <label>
+    비밀번호 재확인
+    <input type="password" name="password" required autocomplete="current-password">
+  </label>
+
+  <button type="submit">송금</button>
+</form>
+{% endblock %}
