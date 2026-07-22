@@ -1,6 +1,3 @@
--- Default Foreign Key Setting On
-PRAGMA foregin_keys = ON
-
 -- 
 DROP TABLE IF EXISTS audit_log;
 DROP TABLE IF EXISTS transfer;
@@ -17,7 +14,7 @@ CREATE TABLE user (
     bio TEXT NOT NULL DEFAULT '',
     balance INTEGER NOT NULL DEFAULT 0, -- 가상화폐, float 금지
     is_admin INTEGER NOT NULL DEFAULT 0, -- 0|1, 회원가입 폼으로 절대 세팅 불가
-    status TEXT NOT NULL DEFAULT 'active'
+    status TEXT NOT NULL DEFAULT 'active',
     failed_logins   INTEGER NOT NULL DEFAULT 0,       -- 브루트포스 방어용 카운터
     locked_until    TEXT,                             -- ISO8601. NULL이면 잠금 없음
     created_at      TEXT NOT NULL,
@@ -66,7 +63,7 @@ CREATE TABLE report (
     CHECK (LENGTH(reason) BETWEEN 1 AND 500),
 
     -- 1명당 하나의 타겟에게만 신고 가능 / 없다면 한명이 같은 대상을 5번 신고하여 사용자 휴면 처리 가능
-    UNIQUE (retporter_id, target_type, target_id)
+    UNIQUE (reporter_id, target_type, target_id)
 );
 
 CREATE INDEX idx_report_target ON report(target_type, target_id); -- 누적 신고 수 집계

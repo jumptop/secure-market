@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}회원가입 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>회원가입</h1>
+<form method="post" action="{{ url_for('auth.register') }}">
+  <!-- 모든 상태 변경 POST에 CSRF 토큰(절대규칙 3) -->
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>
+    아이디
+    <!-- maxlength/pattern은 UX용 편의. 서버 validators.py가 진짜 방어선이다. -->
+    <input type="text" name="username" required minlength="3" maxlength="20"
+           pattern="[A-Za-z0-9_]+" autocomplete="username">
+  </label>
+
+  <label>
+    비밀번호
+    <input type="password" name="password" required minlength="8" maxlength="128"
+           autocomplete="new-password">
+  </label>
+
+  <button type="submit">가입하기</button>
+</form>
+<p>이미 계정이 있나요? <a href="{{ url_for('auth.login') }}">로그인</a></p>
+{% endblock %}

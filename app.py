@@ -1,0 +1,78 @@
+# app.py
+import os
+
+from dotenv import load_dotenv
+
+# 앱 설정을 읽기 전에 .env를 환경변수로 올린다.
+# config.py의 os.environ["SECRET_KEY"] 가 이 시점 이후에 평가되어야 하므로
+# import 순서상 load_dotenv()가 가장 먼저다.
+load_dotenv()
+
+from flask import Flask, render_template
+
+import db
+from config import get_config
+from extensions import csrf, limiter
+from blueprints.auth import bp as auth_bp
+
+
+def create_app(config_name: str | None = None) -> Flask:
+    """앱 팩토리.
+
+    전역 app = Flask(__name__) 대신 팩토리로 만드는 이유:
+    테스트에서 TestConfig로 별도 앱을 띄워야 하고(8장), 전역 앱은
+    import 시점에 한 번 고정되어 설정 교체가 불가능하다.
+    """
+    app = Flask(__name__)
+    app.config.from_object(get_config(config_name))
+
+    # --- 전역 보안 확장 ---
+    # CSRFProtect: 모든 POST/PUT/DELETE에 토큰을 요구한다.
+    # 이 한 줄로 상태 변경 라우트 전체가 CSRF 방어에 들어간다(절대규칙 3).
+    csrf.init_app(app)
+
+    # Flask-Limiter: 라우트별 @limiter.limit 데코레이터가 동작하게 앱에 연결.
+    limiter.init_app(app)
+
+    # --- DB 배선 ---
+    # teardown 훅(close_db)과 `flask init-db` CLI를 등록한다.
+    db.init_app(app)
+
+    # --- 블루프린트 등록 ---
+    app.register_blueprint(auth_bp)
+
+    # --- 보안 헤더 (10장) ---
+    @app.after_request
+    def set_security_headers(resp):
+        # 클릭재킹 방지: 우리 페이지를 iframe에 못 넣게 한다
+        resp.headers["X-Frame-Options"] = "DENY"
+        # MIME 스니핑 방지: 브라우저가 Content-Type을 멋대로 추측하지 못하게
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        # Referer로 내부 URL/토큰이 외부로 새지 않게
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        # XSS 완화의 핵심. 인라인 스크립트 차단 → 저장형 XSS가 떠도 실행이 막힌다.
+        # (CLAUDE.md 6장: 인라인 <script>는 외부 파일로 분리해야 함)
+        resp.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; "
+            "object-src 'none'; frame-ancestors 'none'"
+        )
+        return resp
+
+    # --- 임시 랜딩 (단계 0 기동 확인용. 이후 dashboard 등으로 대체) ---
+    @app.route("/")
+    def index():
+        return render_template("index.html")
+
+    return app
+
+
+# `flask run` 진입점.
+# FLASK_APP=app:app 또는 flask --app app run 으로 참조된다.
+app = create_app()
+
+
+if __name__ == "__main__":
+    # debug는 config에서 온다. 여기서 debug=True를 하드코딩하지 않는다(안티패턴 #10).
+    # 포트는 환경변수로 조절. 기본 5050 (macOS는 5000을 AirPlay가 점유하므로 피함).
+    port = int(os.environ.get("PORT", "5050"))
+    app.run(host="127.0.0.1", port=port)

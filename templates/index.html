@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Secure Market{% endblock %}
+
+{% block content %}
+<h1>Secure Market</h1>
+{% if session.get('user_id') %}
+  <p>로그인된 상태입니다.</p>
+{% else %}
+  <p>중고거래를 시작하려면 <a href="{{ url_for('auth.login') }}">로그인</a>하세요.</p>
+{% endif %}
+{% endblock %}
