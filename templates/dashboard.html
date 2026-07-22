@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}상품 목록 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>상품 목록</h1>
+<p><a href="{{ url_for('products.new') }}">+ 상품 등록</a></p>
+
+{% if products %}
+  <ul>
+    {% for p in products %}
+      <li>
+        <a href="{{ url_for('products.detail', product_id=p.id) }}">{{ p.title }}</a>
+        — {{ p.price }}원
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>등록된 상품이 없습니다.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}상품 등록 · Secure Market{% endblock %}
+
+{% block content %}
+<h1>상품 등록</h1>
+<!-- enctype: 파일 업로드에 필수. 없으면 이미지가 서버에 안 넘어온다. -->
+<form method="post" action="{{ url_for('products.new') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>
+    제목
+    <input type="text" name="title" required maxlength="100">
+  </label>
+
+  <label>
+    설명
+    <textarea name="description" rows="5" required maxlength="2000"></textarea>
+  </label>
+
+  <label>
+    가격 (원)
+    <input type="number" name="price" required min="0" max="100000000" step="1">
+  </label>
+
+  <label>
+    이미지 (선택, jpg/png/webp)
+    <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+  </label>
+
+  <button type="submit">등록하기</button>
+</form>
+{% endblock %}
