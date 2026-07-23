@@ -17,8 +17,15 @@
 <p>{{ product.description }}</p>
 <p class="muted-link">판매자: <a href="{{ url_for('profile.public_profile', user_id=seller.id) }}">{{ seller.username }}</a></p>
 
+{# 로그인했고, 내가 판매자가 아닐 때만 노출.
+   단 이 조건은 UI 편의일 뿐 — 진짜 방어는 dm_page의 @login_required와
+   자기자신 DM 차단(abort 400), 소켓의 _is_participant 검증이 한다.
+   other_id는 서버가 DB에서 렌더한 seller.id라 사용자가 조작할 수 없다. #}
 {% if session.get('user_id') and session.get('user_id') != product.seller_id %}
-  <p><a href="{{ url_for('reports.report', target_type='product', target_id=product.id) }}" class="muted-link">🚩 이 상품 신고</a></p>
+  <p class="detail-actions">
+    <a href="{{ url_for('chat.dm_page', other_id=seller.id) }}" class="btn">💬 판매자와 1:1 채팅</a>
+    <a href="{{ url_for('reports.report', target_type='product', target_id=product.id) }}" class="muted-link">🚩 이 상품 신고</a>
+  </p>
 {% endif %}
 
 <!-- 수정/삭제 버튼은 소유자에게만 보인다.
