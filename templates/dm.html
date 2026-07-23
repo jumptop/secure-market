@@ -8,7 +8,7 @@
 <div id="dm-container" data-room="{{ room }}">
   <ul id="dm-log">
     {% for m in messages %}
-      <li><strong>{{ m.username }}: </strong><span>{{ m.content }}</span></li>
+      <li><strong>{{ m.username }}: </strong><span>{{ m.content }}</span><small class="msg-time">{{ m.created_at | kst('%H:%M') }}</small></li>
     {% endfor %}
   </ul>
 

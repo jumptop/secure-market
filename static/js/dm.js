@@ -9,14 +9,28 @@
   const form = document.getElementById("dm-form");
   const input = document.getElementById("dm-input");
 
-  function appendMessage(username, content) {
+  // UTC ISO 문자열을 한국시간(KST) HH:MM 으로. 저장은 UTC, 표시만 KST.
+  function fmtTime(iso) {
+    if (!iso) return "";
+    try {
+      return new Date(iso).toLocaleTimeString("ko-KR", {
+        hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul",
+      });
+    } catch (e) { return ""; }
+  }
+
+  function appendMessage(username, content, createdAt) {
     const li = document.createElement("li");
     const nameEl = document.createElement("strong");
     nameEl.textContent = username + ": ";
     const bodyEl = document.createElement("span");
     bodyEl.textContent = content;  // textContent = XSS 차단
+    const timeEl = document.createElement("small");
+    timeEl.className = "msg-time";
+    timeEl.textContent = fmtTime(createdAt);
     li.appendChild(nameEl);
     li.appendChild(bodyEl);
+    li.appendChild(timeEl);
     log.appendChild(li);
     log.scrollTop = log.scrollHeight;
   }
@@ -38,7 +52,7 @@
   });
 
   socket.on("new_dm", function (msg) {
-    appendMessage(msg.username, msg.content);
+    appendMessage(msg.username, msg.content, msg.created_at);
   });
 
   socket.on("rate_warning", function (data) {

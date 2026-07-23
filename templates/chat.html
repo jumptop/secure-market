@@ -7,7 +7,7 @@
 <ul id="chat-log">
   {# 초기 히스토리는 서버가 Jinja2로 렌더 → 자동 이스케이프로 안전 #}
   {% for m in messages %}
-    <li><strong>{{ m.username }}: </strong><span>{{ m.content }}</span></li>
+    <li><strong>{{ m.username }}: </strong><span>{{ m.content }}</span><small class="msg-time">{{ m.created_at | kst('%H:%M') }}</small></li>
   {% endfor %}
 </ul>
 

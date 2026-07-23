@@ -7,6 +7,16 @@
   const form = document.getElementById("chat-form");
   const input = document.getElementById("chat-input");
 
+  // UTC ISO 문자열을 한국시간(KST) HH:MM 으로. 저장은 UTC, 표시만 KST.
+  function fmtTime(iso) {
+    if (!iso) return "";
+    try {
+      return new Date(iso).toLocaleTimeString("ko-KR", {
+        hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul",
+      });
+    } catch (e) { return ""; }
+  }
+
   function appendMessage(username, content, createdAt) {
     const li = document.createElement("li");
 
@@ -18,8 +28,13 @@
     const bodyEl = document.createElement("span");
     bodyEl.textContent = content;
 
+    const timeEl = document.createElement("small");
+    timeEl.className = "msg-time";
+    timeEl.textContent = fmtTime(createdAt);
+
     li.appendChild(nameEl);
     li.appendChild(bodyEl);
+    li.appendChild(timeEl);
     log.appendChild(li);
     log.scrollTop = log.scrollHeight;
   }

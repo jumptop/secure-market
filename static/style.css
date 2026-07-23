@@ -234,6 +234,8 @@ th { background: var(--surface-2); color: var(--muted); font-weight: 600; }
 }
 #chat-log li, #dm-log li { padding: 0.25rem 0; border-bottom: 1px solid rgba(38,45,58,0.5); }
 #chat-log strong, #dm-log strong { color: var(--navy-2); }
+/* 메시지 시각 — 이름/내용 뒤에 흐리게, 오른쪽 정렬 */
+.msg-time { color: var(--muted); font-size: 0.72rem; margin-left: 0.5rem; }
 #chat-form, #dm-form { display: flex; gap: 0.5rem; }
 #chat-form input, #dm-form input { margin-top: 0; flex: 1; }
 
