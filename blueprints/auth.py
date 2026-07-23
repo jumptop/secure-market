@@ -18,6 +18,9 @@ bp = Blueprint("auth", __name__)
 MAX_FAILED_LOGINS = 5
 LOCK_DURATION = timedelta(minutes=15)
 
+# 신규 가입 시 지급하는 초기 잔액(가상화폐). 정수(minor unit), float 금지(절대규칙 9).
+SIGNUP_BONUS = 10000
+
 
 def _now_iso() -> str:
     # 저장은 항상 UTC ISO8601. 정렬=시간순이 보장된다.
@@ -60,9 +63,9 @@ def register():
         user_id = str(uuid.uuid4())  # 정수 자동증가 대신 uuid — 열거 공격 방지
         try:
             db.execute(
-                "INSERT INTO user (id, username, password_hash, created_at) "
-                "VALUES (?, ?, ?, ?)",
-                (user_id, username, password_hash, _now_iso()),
+                "INSERT INTO user (id, username, password_hash, balance, created_at) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (user_id, username, password_hash, SIGNUP_BONUS, _now_iso()),
             )
             db.commit()
         except Exception:

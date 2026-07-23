@@ -45,6 +45,7 @@ def test_normal_transfer(app):
     alice = register_and_login(app, "alice")
     register_and_login(app, "bob")
     _seed_balance(app, "alice", 100)
+    _seed_balance(app, "bob", 0)  # 가입 보너스(10000)에 의존하지 않고 시작 잔액을 명시
     assert _transfer(alice, "bob", 30).status_code == 302
     conn = raw_db(app)
     assert conn.execute("SELECT balance FROM user WHERE username='alice'").fetchone()[0] == 70
@@ -56,6 +57,7 @@ def test_concurrent_transfers_no_balance_duplication(app):
     register_and_login(app, "alice")
     register_and_login(app, "bob")
     _seed_balance(app, "alice", 100)  # 10원씩 최대 10건만 성공해야
+    _seed_balance(app, "bob", 0)      # 가입 보너스에 의존하지 않도록 bob도 0으로 명시
     alice_id = user_id(app, "alice")
 
     results = []

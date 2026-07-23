@@ -57,3 +57,30 @@ def test_admin_invalid_status_rejected(app):
     vid = user_id(app, "victim")
     r = admin_c.post(f"/admin/user/{vid}/status", data={"status": "god"})
     assert r.status_code == 400
+
+
+def test_admin_can_delete_product_and_logs(app):
+    seller = register_and_login(app, "seller")
+    seller.post("/product/new",
+                data={"title": "불량상품", "description": "설명입니다", "price": "1000"})
+    pid = raw_db(app).execute("SELECT id FROM product").fetchone()[0]
+
+    register_and_login(app, "admin"); _make_admin(app, "admin")
+    admin_c = register_and_login(app, "admin")
+
+    r = admin_c.post(f"/admin/product/{pid}/delete")
+    assert r.status_code == 302
+    assert raw_db(app).execute("SELECT COUNT(*) FROM product").fetchone()[0] == 0
+    actions = [a[0] for a in raw_db(app).execute("SELECT action FROM audit_log").fetchall()]
+    assert "admin.delete_product" in actions
+
+
+def test_normal_user_cannot_delete_via_admin_route(app):
+    seller = register_and_login(app, "seller")
+    seller.post("/product/new",
+                data={"title": "상품", "description": "설명입니다", "price": "1000"})
+    pid = raw_db(app).execute("SELECT id FROM product").fetchone()[0]
+
+    attacker = register_and_login(app, "attacker")
+    assert attacker.post(f"/admin/product/{pid}/delete").status_code == 403
+    assert raw_db(app).execute("SELECT COUNT(*) FROM product").fetchone()[0] == 1
