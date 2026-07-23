@@ -84,3 +84,39 @@ def test_normal_user_cannot_delete_via_admin_route(app):
     attacker = register_and_login(app, "attacker")
     assert attacker.post(f"/admin/product/{pid}/delete").status_code == 403
     assert raw_db(app).execute("SELECT COUNT(*) FROM product").fetchone()[0] == 1
+
+
+def test_admin_clears_only_global_chat(app):
+    """전체 채팅 비우기는 global만 삭제하고 1:1 DM은 보존한다."""
+    from blueprints.chat import GLOBAL_ROOM, dm_room
+    import uuid
+    from datetime import datetime, timezone
+
+    register_and_login(app, "alice")
+    register_and_login(app, "bob")
+    a, b = user_id(app, "alice"), user_id(app, "bob")
+    room = dm_room(a, b)
+
+    conn = raw_db(app)
+    now = datetime.now(timezone.utc).isoformat()
+    for i in range(3):
+        conn.execute("INSERT INTO message (id,room,sender_id,content,created_at) VALUES (?,?,?,?,?)",
+                     (str(uuid.uuid4()), GLOBAL_ROOM, a, f"g{i}", now))
+    conn.execute("INSERT INTO message (id,room,sender_id,content,created_at) VALUES (?,?,?,?,?)",
+                 (str(uuid.uuid4()), room, a, "dm", now))
+    conn.commit()
+
+    register_and_login(app, "admin"); _make_admin(app, "admin")
+    admin_c = register_and_login(app, "admin")
+    assert admin_c.post("/admin/chat/global/clear").status_code == 302
+
+    conn = raw_db(app)
+    assert conn.execute("SELECT COUNT(*) FROM message WHERE room='global'").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM message WHERE room=?", (room,)).fetchone()[0] == 1
+    actions = [x[0] for x in conn.execute("SELECT action FROM audit_log").fetchall()]
+    assert "admin.clear_global_chat" in actions
+
+
+def test_normal_user_cannot_clear_global_chat(app):
+    attacker = register_and_login(app, "attacker")
+    assert attacker.post("/admin/chat/global/clear").status_code == 403

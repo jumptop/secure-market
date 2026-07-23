@@ -96,3 +96,19 @@ def delete_product(product_id):
     db.commit()  # 삭제와 감사기록을 같은 트랜잭션으로 커밋
     flash("상품이 삭제되었습니다.")
     return redirect(url_for("admin.dashboard"))
+
+
+@bp.route("/chat/global/clear", methods=["POST"])
+@admin_required
+def clear_global_chat():
+    # 전체 채팅(global room)만 비운다. 1:1 DM은 건드리지 않는다.
+    # GLOBAL_ROOM은 chat.py의 상수를 재사용 — 방 이름 매직문자열 중복 방지.
+    from blueprints.chat import GLOBAL_ROOM
+
+    db = get_db()
+    cur = db.execute("DELETE FROM message WHERE room = ?", (GLOBAL_ROOM,))
+    write_audit(g.user["id"], "admin.clear_global_chat",
+                detail=f"deleted={cur.rowcount}")
+    db.commit()
+    flash(f"전체 채팅 {cur.rowcount}건을 삭제했습니다.")
+    return redirect(url_for("admin.dashboard"))

@@ -114,6 +114,9 @@ input:focus, textarea:focus, select:focus {
 label textarea { resize: vertical; min-height: 90px; }
 form.inline { display: inline; }
 
+/* 수정/삭제 버튼: 한 줄에 나란히, 오른쪽 정렬 */
+.form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+
 /* 파일 선택 입력 — 기본 버튼이 동떨어져 보이지 않게 표면/버튼을 맞춘다 */
 input[type="file"] {
   display: block;

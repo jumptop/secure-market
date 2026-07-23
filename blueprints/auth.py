@@ -132,7 +132,8 @@ def login():
         session["user_id"] = user["id"]
         session.permanent = True
 
-        return redirect(url_for("index"))
+        # 로그인 성공 시 바로 상품 목록으로.
+        return redirect(url_for("products.dashboard"))
 
     return render_template("login.html")
 

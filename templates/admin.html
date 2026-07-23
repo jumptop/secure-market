@@ -59,6 +59,15 @@
 </section>
 
 <section>
+  <h2>채팅 관리</h2>
+  <form method="post" action="{{ url_for('admin.clear_global_chat') }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn-danger">전체 채팅 비우기</button>
+  </form>
+  <p><small>전체 채팅(global) 메시지만 삭제합니다. 1:1 대화는 유지됩니다.</small></p>
+</section>
+
+<section>
   <h2>최근 신고 ({{ reports|length }})</h2>
   <ul>
     {% for r in reports %}

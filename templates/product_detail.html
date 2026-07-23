@@ -35,17 +35,23 @@
   <hr>
   <h2>상품 관리</h2>
 
-  <form method="post" action="{{ url_for('products.edit', product_id=product.id) }}">
+  {# 수정 폼: 입력 필드만. 제출 버튼은 아래 form-actions로 뺀다. #}
+  <form id="edit-form" method="post" action="{{ url_for('products.edit', product_id=product.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>제목 <input type="text" name="title" value="{{ product.title }}" required maxlength="100"></label>
     <label>설명 <textarea name="description" rows="4" required maxlength="2000">{{ product.description }}</textarea></label>
     <label>가격 <input type="number" name="price" value="{{ product.price }}" required min="0" max="100000000"></label>
-    <button type="submit">수정</button>
   </form>
 
-  <form method="post" action="{{ url_for('products.delete', product_id=product.id) }}">
+  {# 삭제 폼: 폼 태그만(중첩 불가라 별도). 버튼은 form= 속성으로 연결. #}
+  <form id="delete-form" method="post" action="{{ url_for('products.delete', product_id=product.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit" class="btn-danger">삭제</button>
   </form>
+
+  {# 두 버튼을 한 줄에 나란히, 오른쪽 정렬. form= 속성으로 각자 폼을 제출한다. #}
+  <div class="form-actions">
+    <button type="submit" form="edit-form">수정</button>
+    <button type="submit" form="delete-form" class="btn-danger">삭제</button>
+  </div>
 {% endif %}
 {% endblock %}
